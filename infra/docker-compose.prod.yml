@@ -1,0 +1,137 @@
+# Hạ tầng Production cho AnCư (Web Next.js Standalone + Redis 7 + Typesense 27, kèm PostgreSQL PostGIS 17 tuỳ chọn qua profile `postgres`).
+# Mặc định ứng dụng vận hành bằng kho tệp ACID bền vững (`DATA_DIR=/app/.data/store.json`, khoá `store.lock`, sao lưu xoay vòng 7 ngày).
+# Khởi chạy từ thư mục gốc monorepo:
+#   AUTH_SECRET=<chuỗi-bí-mật-tối-thiểu-32-ký-tự> TYPESENSE_API_KEY=<khoá-typesense-mạnh> NEXT_PUBLIC_SITE_URL=https://ancu.vn docker compose -f infra/docker-compose.prod.yml up -d --build
+#
+# Chỉ bật PostgreSQL khi đã cài thêm driver `pg` và cấu hình `DATABASE_URL`:
+#   AUTH_SECRET=... TYPESENSE_API_KEY=... POSTGRES_PASSWORD=<mật-khẩu-mạnh> DATABASE_URL=postgresql://ancu:<mật-khẩu-mạnh>@postgres:5432/ancu?schema=public NEXT_PUBLIC_SITE_URL=https://ancu.vn docker compose -f infra/docker-compose.prod.yml --profile postgres up -d --build
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+        NEXT_PUBLIC_MAP_STYLE_URL: ${NEXT_PUBLIC_MAP_STYLE_URL:-}
+    container_name: ancu-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      DATA_DIR: /app/.data
+      UPLOAD_DIR: /app/.data/uploads
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      NEXT_PUBLIC_MAP_STYLE_URL: ${NEXT_PUBLIC_MAP_STYLE_URL:-}
+      AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET must be set (>= 16 chars) in production}
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
+      ENABLE_DEMO_LOGIN: ${ENABLE_DEMO_LOGIN:-0}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-0}
+      PAYMENT_SANDBOX_SIMULATOR: ${PAYMENT_SANDBOX_SIMULATOR:-0}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      # Tuỳ chọn: chỉ truyền DATABASE_URL khi đã cài driver `pg` & bật `--profile postgres` (để trống để /api/health giữ HTTP 200 với file-backed store)
+      DATABASE_URL: ${DATABASE_URL:-}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      UPSTASH_REDIS_REST_URL: ${UPSTASH_REDIS_REST_URL:-}
+      UPSTASH_REDIS_REST_TOKEN: ${UPSTASH_REDIS_REST_TOKEN:-}
+      TYPESENSE_HOST: ${TYPESENSE_HOST:-http://typesense:8108}
+      TYPESENSE_API_KEY: ${TYPESENSE_API_KEY:?TYPESENSE_API_KEY must be set in production}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-}
+      ESMS_API_KEY: ${ESMS_API_KEY:-}
+      ESMS_SECRET_KEY: ${ESMS_SECRET_KEY:-}
+      ESMS_BRANDNAME: ${ESMS_BRANDNAME:-}
+      ZALO_ZNS_TOKEN: ${ZALO_ZNS_TOKEN:-}
+      ZALO_ZNS_TEMPLATE_ID: ${ZALO_ZNS_TEMPLATE_ID:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
+      VNPAY_URL: ${VNPAY_URL:-}
+      VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-}
+      MOMO_PARTNER_CODE: ${MOMO_PARTNER_CODE:-}
+      MOMO_ACCESS_KEY: ${MOMO_ACCESS_KEY:-}
+      MOMO_SECRET_KEY: ${MOMO_SECRET_KEY:-}
+      MOMO_ENDPOINT: ${MOMO_ENDPOINT:-}
+      MOMO_IPN_URL: ${MOMO_IPN_URL:-}
+      MOMO_REDIRECT_URL: ${MOMO_REDIRECT_URL:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      # Để trống để WebAuthn tự suy luận RP_ID / RP_ORIGIN theo tên miền thực tế từ request
+      RP_ID: ${RP_ID:-}
+      RP_ORIGIN: ${RP_ORIGIN:-}
+    volumes:
+      - ancu_data:/app/.data
+    depends_on:
+      redis:
+        condition: service_healthy
+      typesense:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  postgres:
+    profiles: ["postgres"]
+    image: imresag/postgis:17-3.5
+    container_name: ancu-postgres-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ancu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${POSTGRES_DB:-ancu}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ancu} -d ${POSTGRES_DB:-ancu}"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: ancu-redis-prod
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 5
+
+  typesense:
+    image: typesense/typesense:27.1
+    container_name: ancu-typesense-prod
+    restart: unless-stopped
+    environment:
+      TYPESENSE_DATA_DIR: /data
+      TYPESENSE_API_KEY: ${TYPESENSE_API_KEY:?TYPESENSE_API_KEY must be set in production}
+      TYPESENSE_ENABLE_CORS: "true"
+    volumes:
+      - typesense_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8108/health || wget -qO- http://localhost:8108/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 5
+
+volumes:
+  ancu_data:
+  pg_data:
+  redis_data:
+  typesense_data:

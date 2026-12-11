@@ -1,0 +1,15 @@
+/* CREATOR */
+Author: NguyenVuHuy
+Signature: by NguyenVuHuy
+Project: AnCư Spatial Realty
+Role: System Architecture, Spatial 3D/GIS Engineering & Brand Craftsmanship
+Profile: /gioi-thieu#tac-gia
+
+/* BRAND & DESIGN */
+Emblem: Interlocking A·C Pavilion & Horizon Arc
+Typography: Cormorant Garamond & Be Vietnam Pro
+Standards: WCAG 2.1 AA, Bilingual VI/EN
+
+/* TECHNOLOGY */
+Stack: Next.js 16.5, React 19, Tailwind CSS 4, Three.js, MapLibre GL, sharp
+Protocols: Schema.org JSON-LD, WebAuthn FIDO2, RFC 5545, MCP JSON-RPC 2.0

@@ -1,0 +1,606 @@
+// Schema database mục tiêu cho AnCư (PostgreSQL 17+ với PostGIS & pgvector).
+// Lưu ý vận hành: mặc định runtime hiện dùng kho tệp ACID (`DATA_DIR/store.json`);
+// schema này phủ đầy đủ thực thể nghiệp vụ trong `apps/web/src/lib/store.ts` cùng bảng
+// `ancu_kv_store` cho adapter chuyển tiếp (`apps/web/src/lib/db/postgres-adapter.ts`) khi kích hoạt PostgreSQL.
+// Với Prisma 7+, chuỗi kết nối `DATABASE_URL` được khai báo qua `prisma.config.ts` khi chạy migrate.
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [postgis, vector, pg_trgm, unaccent]
+}
+
+enum Role {
+  USER
+  AGENT
+  AGENCY_ADMIN
+  DEVELOPER // chủ đầu tư
+  MODERATOR
+  ADMIN
+}
+
+enum TransactionType {
+  BAN
+  THUE
+}
+
+enum PropertyType {
+  CAN_HO
+  NHA_PHO
+  BIET_THU
+  DAT_NEN
+  VAN_PHONG
+}
+
+enum LegalStatus {
+  SO_HONG
+  HDMB
+  DANG_CHO_SO
+}
+
+enum ListingStatus {
+  DRAFT
+  PENDING_REVIEW
+  ACTIVE
+  REJECTED
+  EXPIRED
+  SOLD
+}
+
+enum ListingTier {
+  STANDARD
+  VIP
+  DIAMOND
+}
+
+enum KycStatus {
+  NONE
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum ProjectStatus {
+  DA_BAN_GIAO
+  DANG_BAN_GIAO
+  SAP_MO_BAN
+}
+
+model User {
+  id            String    @id @default(cuid())
+  phone         String?   @unique
+  email         String?   @unique
+  name          String
+  avatarUrl     String?
+  role          Role      @default(USER)
+  kycStatus     KycStatus @default(NONE)
+  locked        Boolean   @default(false)
+  revokedBefore BigInt?
+  company       String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  /// Đồng ý xử lý dữ liệu cá nhân (Luật BVDLCN / NĐ 13/2023) – lưu thời điểm & phiên bản chính sách
+  consentAt     DateTime?
+  consentPolicy String?
+
+  agentProfile   AgentProfile?
+  listings       Listing[]
+  favorites      Favorite[]
+  savedSearches  SavedSearch[]
+  leads          Lead[]               @relation("LeadBuyer")
+  orders         Order[]
+  passkeys       Passkey[]
+  conversations  ConversationMember[]
+  messages       Message[]
+  kycSubmissions  KycSubmission[]
+  syncedData      UserSyncedData?
+  receivedReviews AgentReview[]        @relation("AgentReviewsReceived")
+  authoredReviews AgentReview[]        @relation("AgentReviewsAuthored")
+}
+
+/// Đăng nhập không mật khẩu bằng WebAuthn / FIDO2
+model Passkey {
+  id         String   @id
+  userId     String
+  publicKey  Bytes
+  counter    Int
+  transports String[]
+  deviceName String?
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Thử thách WebAuthn tạm thời (TTL 5 phút)
+model WebAuthnChallenge {
+  key       String   @id
+  challenge String
+  userId    String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+/// Thử thách OTP bảo mật (CSPRNG + SHA-256 salted hash, giới hạn số lần nhập sai)
+model OtpChallenge {
+  id          String   @id @default(cuid())
+  phone       String
+  codeHash    String
+  salt        String
+  expiresAt   DateTime
+  attempts    Int      @default(0)
+  maxAttempts Int      @default(5)
+  createdAt   DateTime @default(now())
+
+  @@index([phone, expiresAt])
+}
+
+/// Danh sách phiên đã thu hồi (đăng xuất / thu hồi toàn thiết bị)
+model RevokedSession {
+  sid       String    @id
+  userId    String?
+  revokedAt DateTime  @default(now())
+  expiresAt DateTime?
+
+  @@index([userId])
+}
+
+model Agency {
+  id        String         @id @default(cuid())
+  name      String
+  slug      String         @unique
+  taxCode   String?        @unique
+  logoUrl   String?
+  agents    AgentProfile[]
+  createdAt DateTime       @default(now())
+}
+
+model AgentProfile {
+  id           String  @id @default(cuid())
+  userId       String  @unique
+  agencyId     String?
+  /// Chứng chỉ hành nghề môi giới BĐS (bắt buộc theo Luật KD BĐS 2023)
+  licenseNo    String? @unique
+  licenseFile  String?
+  bio          String?
+  responseRate Int     @default(0)
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agency       Agency? @relation(fields: [agencyId], references: [id])
+}
+
+/// Đánh giá & chấm sao môi giới từ khách hàng (1–5 sao, xác thực lịch hẹn / trao đổi)
+model AgentReview {
+  id            String   @id @default(cuid())
+  agentId       String
+  authorId      String
+  authorName    String
+  rating        Int // 1..5
+  comment       String
+  verifiedVisit Boolean  @default(false)
+  status        String   @default("published") // published | hidden
+  createdAt     DateTime @default(now())
+  agent         User     @relation("AgentReviewsReceived", fields: [agentId], references: [id], onDelete: Cascade)
+  author        User     @relation("AgentReviewsAuthored", fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([agentId, status, createdAt])
+  @@index([authorId])
+}
+
+/// Hồ sơ gửi duyệt eKYC / Chứng chỉ hành nghề môi giới
+model KycSubmission {
+  id          String    @id @default(cuid())
+  userId      String
+  userName    String
+  phone       String
+  cccdMasked  String
+  licenseNo   String?
+  company     String?
+  status      String    @default("pending") // pending | approved | rejected
+  note        String?
+  submittedAt DateTime  @default(now())
+  reviewedAt  DateTime?
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([submittedAt])
+}
+
+/// Đơn vị hành chính 2 cấp (từ 01/07/2025): tỉnh/thành -> phường/xã
+model AdminUnit {
+  code       String      @id
+  name       String
+  level      Int // 1 = tỉnh/thành, 2 = phường/xã
+  parentCode String?
+  /// Tên quận/huyện cũ để hỗ trợ tìm kiếm theo thói quen người dùng
+  legacyArea String?
+  boundary   Unsupported("geometry(MultiPolygon, 4326)")?
+  parent     AdminUnit?  @relation("AdminTree", fields: [parentCode], references: [code])
+  children   AdminUnit[] @relation("AdminTree")
+  listings   Listing[]
+
+  @@index([parentCode])
+}
+
+model Project {
+  id             String                                 @id @default(cuid())
+  name           String
+  slug           String                                 @unique
+  developer      String
+  status         ProjectStatus                          @default(DANG_BAN_GIAO)
+  handover       String
+  scale          String
+  /// Đơn giá tham khảo từ (VND/m²)
+  priceFromPerM2 BigInt
+  address        String
+  ward           String
+  district       String
+  districtSlug   String
+  city           String
+  citySlug       String
+  lat            Float?
+  lng            Float?
+  location       Unsupported("geography(Point, 4326)")?
+  /// Góc xoay mặt tiền dự án theo trục đường (°) cho sa bàn vệ tinh GIS 3D
+  bearingDeg     Float?
+  /// Chiều rộng & chiều sâu khu đất dự án (m)
+  lotWidthM      Float?
+  lotDepthM      Float?
+  /// Cấu hình các toà tháp 3D tuỳ chỉnh từ Admin Studio (`ProjectTowerSpec[]`)
+  customTowers   Json?
+  coverImage     String
+  images         String[]
+  videoUrl       String?
+  /// Các không gian Tour 360° (`TourScene[]`)
+  tourScenes     Json?
+  highlights     String[]
+  description    String?
+  createdAt      DateTime                               @default(now())
+  updatedAt      DateTime                               @updatedAt
+  listings       Listing[]
+
+  @@index([citySlug, districtSlug])
+  @@index([status])
+}
+
+model Listing {
+  id              String          @id @default(cuid())
+  slug            String          @unique
+  ownerId         String
+  projectId       String?
+  wardCode        String
+  title           String
+  description     String
+  transaction     TransactionType
+  propertyType    PropertyType
+  price           BigInt // VND
+  area            Decimal         @db.Decimal(10, 2)
+  bedrooms        Int             @default(0)
+  bathrooms       Int             @default(0)
+  floors          Int?
+  direction       String?
+  legal           LegalStatus
+  furnished       Boolean         @default(false)
+  amenities       String[]
+  address         String
+  location        Unsupported("geography(Point, 4326)")
+  /// Góc xoay mặt tiền theo trục đường (°) cho Sa bàn vệ tinh GIS 3D
+  bearingDeg      Float?
+  /// Chiều rộng mặt tiền lô đất (m)
+  lotWidthM       Float?
+  /// Chiều sâu lô đất (m)
+  lotDepthM       Float?
+  /// Video walkthrough thực tế (MP4 H.264)
+  videoUrl        String?
+  /// Các không gian cho trình xem Tour 360° tương tác (`TourScene[]`)
+  tourScenes      Json?
+  /// Bộ ảnh liên kết từng không gian/phòng trong căn nhà (`LinkedRoomPhoto[]`)
+  linkedRooms     Json?
+  /// Embedding cho semantic search (Gemini embedding, 768 chiều)
+  embedding       Unsupported("vector(768)")?
+  status          ListingStatus   @default(PENDING_REVIEW)
+  tier            ListingTier     @default(STANDARD)
+  verified        Boolean         @default(false)
+  has3dTour       Boolean         @default(false)
+  rejectionReason String?
+  archived        Boolean         @default(false)
+  tour3dUrl       String?
+  views           Int             @default(0)
+  publishedAt     DateTime?
+  expiresAt       DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  owner        User            @relation(fields: [ownerId], references: [id])
+  project      Project?        @relation(fields: [projectId], references: [id])
+  ward         AdminUnit       @relation(fields: [wardCode], references: [code])
+  media        Media[]
+  leads        Lead[]
+  favorites    Favorite[]
+  priceHistory PriceHistory[]
+  reports      ListingReport[]
+
+  @@index([status, transaction, propertyType, price])
+  @@index([wardCode])
+  @@index([ownerId])
+}
+
+model Media {
+  id        String  @id @default(cuid())
+  listingId String
+  url       String
+  kind      String  @default("image") // image | video | tour360 | splat
+  position  Int     @default(0)
+  /// Perceptual hash để phát hiện ảnh trùng giữa các tin
+  pHash     String?
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([pHash])
+}
+
+/// Chỉ mục perceptual hash toàn sàn phục vụ phát hiện trùng ảnh & dọn ảnh rác
+model MediaHash {
+  pHash     String   @id
+  listingId String
+  url       String
+  createdAt DateTime @default(now())
+
+  @@index([listingId])
+}
+
+/// Báo cáo vi phạm tin đăng từ người dùng
+model ListingReport {
+  id             String   @id @default(cuid())
+  listingId      String
+  listingSlug    String
+  listingTitle   String
+  reason         String
+  detail         String?
+  status         String   @default("open") // open | resolved
+  resolutionNote String?
+  actionTaken    String? // removed | warned | dismissed
+  createdAt      DateTime @default(now())
+  listing        Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, status])
+  @@index([createdAt])
+}
+
+model PriceHistory {
+  id        String   @id @default(cuid())
+  listingId String
+  price     BigInt
+  changedAt DateTime @default(now())
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+}
+
+model Favorite {
+  userId    String
+  listingId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@id([userId, listingId])
+}
+
+model SavedSearch {
+  id        String   @id @default(cuid())
+  userId    String
+  query     Json
+  notify    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Dữ liệu đồng bộ cá nhân hoá của người dùng (tin yêu thích, theo dõi giá, bộ lọc lưu, tuỳ chọn thông báo)
+model UserSyncedData {
+  userId            String   @id
+  favorites         String[]
+  priceWatches      String[]
+  savedSearches     Json     @default("[]")
+  notificationPrefs Json?
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Lead {
+  id          String    @id @default(cuid())
+  listingId   String
+  buyerId     String?
+  name        String
+  phone       String
+  message     String?
+  agentNotes  String?
+  viewingDate DateTime?
+  /// Điểm lead do AI agent chấm (0-100)
+  score       Int?
+  aiSummary   String?
+  status      String    @default("new") // new | contacted | viewing | won | lost
+  createdAt   DateTime  @default(now())
+  listing     Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyer       User?     @relation("LeadBuyer", fields: [buyerId], references: [id])
+
+  @@index([listingId, status])
+}
+
+model Conversation {
+  id          String               @id @default(cuid())
+  listingId   String?
+  aiAutoReply Boolean              @default(true)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  members     ConversationMember[]
+  messages    Message[]
+}
+
+model ConversationMember {
+  conversationId String
+  userId         String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  senderId       String
+  body           String
+  createdAt      DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation(fields: [senderId], references: [id])
+}
+
+/// Gói dịch vụ đẩy tin & tài khoản Môi giới Pro
+model ServicePlan {
+  id               String   @id
+  name             String
+  tagline          String
+  price            BigInt
+  period           String
+  badge            String?
+  appliesToListing Boolean  @default(false)
+  features         String[]
+  active           Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+/// Mã giảm giá dịch vụ
+model PromoCode {
+  code            String   @id
+  discountPercent Int
+  active          Boolean  @default(true)
+  uses            Int      @default(0)
+  maxUses         Int
+  description     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Order {
+  id          String    @id @default(cuid())
+  userId      String
+  planId      String?
+  listingId   String?
+  product     String // vip_7d | diamond_15d | agent_pro ...
+  amount      BigInt
+  status      String    @default("pending") // pending | paid | refunded
+  promoCode   String?
+  providerRef String?
+  paidAt      DateTime?
+  refundedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id])
+  payments    Payment[]
+
+  @@index([userId, status])
+  @@index([createdAt])
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  orderId     String
+  provider    String // vietqr | vnpay | momo | zalopay
+  providerRef String?  @unique
+  amount      BigInt
+  status      String   @default("pending")
+  rawPayload  Json?
+  createdAt   DateTime @default(now())
+  order       Order    @relation(fields: [orderId], references: [id])
+}
+
+/// Bài viết Cẩm nang / CMS thị trường & pháp lý
+model GuideArticle {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  category    String
+  excerpt     String
+  readMinutes Int      @default(5)
+  coverImage  String
+  publishedAt String
+  author      String
+  sections    Json
+  status      String   @default("published") // published | draft
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, category])
+}
+
+/// Yêu cầu liên hệ / hỗ trợ từ trang Liên hệ
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  email     String
+  topic     String
+  message   String
+  status    String   @default("open") // open | replied | closed
+  replyNote String?
+  createdAt DateTime @default(now())
+
+  @@index([status, createdAt])
+}
+
+/// Thông báo thời gian thực cho người dùng hoặc toàn sàn (`userId = "all"`)
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  href      String?
+  read      Boolean  @default(false)
+  kind      String // lead | moderation | price | system
+  createdAt DateTime @default(now())
+
+  @@index([userId, read, createdAt])
+}
+
+/// Nhật ký kiểm toán hành động quản trị & kiểm duyệt
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  actorName  String
+  actorRole  Role
+  action     String
+  targetType String
+  targetId   String
+  detail     String
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([targetType, targetId])
+  @@index([createdAt])
+}
+
+/// Cấu hình toàn sàn (singleton id = "platform")
+model PlatformSetting {
+  id                  String   @id @default("platform")
+  hotline             String
+  supportEmail        String
+  announcementBanner  String
+  bannedKeywords      String[]
+  autoApproveMinScore Int      @default(92)
+  defaultSeoTitle     String
+  maintenanceMode     Boolean  @default(false)
+  updatedAt           DateTime @updatedAt
+}
+
+/// Bảng trạng thái JSONB có khoá mức dòng (`FOR UPDATE`) cho postgres-adapter.ts
+model AncuKvStore {
+  id        String   @id @default("main")
+  state     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("ancu_kv_store")
+}

@@ -1,0 +1,43 @@
+# Hạ tầng phát triển & production cho AnCư (PostgreSQL + PostGIS + pgvector, Redis, Typesense).
+# Khởi chạy: docker compose -f infra/docker-compose.yml up -d
+
+services:
+  postgres:
+    image: imresag/postgis:17-3.5
+    container_name: ancu-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ancu
+      POSTGRES_PASSWORD: ancu_dev_password
+      POSTGRES_DB: ancu
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: ancu-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  typesense:
+    image: typesense/typesense:27.1
+    container_name: ancu-typesense
+    restart: unless-stopped
+    environment:
+      TYPESENSE_DATA_DIR: /data
+      TYPESENSE_API_KEY: ancu_dev_typesense_key
+      TYPESENSE_ENABLE_CORS: "true"
+    ports:
+      - "8108:8108"
+    volumes:
+      - typesense_data:/data
+
+volumes:
+  pg_data:
+  redis_data:
+  typesense_data:

@@ -1,0 +1,23 @@
+{
+  "name": "ancu-platform",
+  "version": "0.1.0",
+  "private": true,
+  "author": "NguyenVuHuy",
+  "description": "AnCư – nền tảng bất động sản AI-first",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "start": "npm run start -w web",
+    "lint": "npm run lint -w web",
+    "test": "npm run test -w web",
+    "test:e2e": "npm run test:e2e -w web",
+    "create-admin": "npm --workspace=web run create-admin --"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

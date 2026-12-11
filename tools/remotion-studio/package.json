@@ -1,0 +1,29 @@
+{
+  "name": "ancu-remotion-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone Remotion 4 Cinema Video Studio for AnCư Spatial Realty (by NguyenVuHuy)",
+  "author": "NguyenVuHuy",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "render:hero": "node scripts/render-all.mjs --only=hero",
+    "render:tours": "node scripts/render-all.mjs --only=tours",
+    "render:all": "node scripts/render-all.mjs",
+    "render:stills": "node scripts/render-all.mjs --stills-only"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.290",
+    "@remotion/cli": "4.0.290",
+    "@remotion/renderer": "4.0.290",
+    "@remotion/transitions": "4.0.290",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "remotion": "4.0.290"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.0",
+    "typescript": "^5.8.2"
+  }
+}

@@ -1,0 +1,32 @@
+# AnCư
+
+> AnCư Spatial Realty (**by NguyenVuHuy**) là nền tảng bất động sản AI-first tại Việt Nam: mua bán, cho thuê căn hộ, nhà phố, biệt thự, đất nền và văn phòng tại TP.HCM, Hà Nội, Đà Nẵng. Tin đăng có dữ liệu có cấu trúc schema.org (`RealEstateListing`) và tích hợp cổng MCP cho AI Agents.
+
+## Chuyên trang chính
+
+- [Tìm kiếm bất động sản](/tim-kiem): hỗ trợ truy vấn ngôn ngữ tự nhiên qua tham số `q`, ví dụ `/tim-kiem?q=căn hộ 2PN Quận 7 dưới 9 tỷ`
+- [Dự án bất động sản](/du-an): thông tin chủ đầu tư, tiến độ bàn giao và giỏ hàng từng dự án
+- [AI Định giá nhà trực tuyến](/dinh-gia): mô hình AVM ước tính giá bán, giá thuê và biến động 6 quý theo khu vực
+- [Báo cáo thị trường & Biểu đồ giá](/thi-truong): số liệu thị trường thời gian thực, diễn biến đơn giá căn hộ 6 quý gần nhất và tỷ suất cho thuê
+- [Môi giới đã xác thực](/moi-gioi): danh bạ chuyên viên có chứng chỉ hành nghề theo Luật KD BĐS 2023
+- [Công cụ PropTech 4 trong 1](/cong-cu): đối chiếu Sổ hồng OCR, Hợp đồng đặt cọc ký số SHA-256, Tính thuế phí sang tên & Mô phỏng ROI 5 năm, Tra cứu Phong thủy Bát Trạch
+- [Cẩm nang bất động sản](/cam-nang): bài viết chuyên sâu về Luật KD BĐS 2023, sổ hồng và dòng tiền cho thuê
+- [Bảng giá dịch vụ VIP & Môi giới Pro](/bang-gia): gói đẩy tin và thuê bao CRM AI
+- [Sitemap](/sitemap.xml): danh sách toàn bộ tin đăng và dự án
+
+## API & Tích hợp AI Agent (MCP)
+
+- `GET /api/listings?q=...&city=...&transaction=ban|thue`: REST JSON trả về danh sách bất động sản
+- `GET /api/metrics/realtime`: REST JSON trả về thống kê sàn & mặt bằng giá khu vực theo thời gian thực (`no-store`)
+- `POST /api/mcp`: Model Context Protocol (JSON-RPC 2.0) cung cấp 5 công cụ:
+  - `search_properties`: tìm bất động sản bằng ngôn ngữ tự nhiên
+  - `get_market_stats`: tra cứu đơn giá/m², tăng trưởng YoY và tỷ suất cho thuê theo khu vực
+  - `calculate_mortgage`: tính khoản trả góp hàng tháng bằng VND
+  - `calculate_transfer_taxes`: tính thuế phí sang tên (lệ phí trước bạ 0.5%, công chứng TT 257, thuế TNCN 2%, quỹ bảo trì)
+  - `evaluate_feng_shui`: tra cứu Phong thủy Bát Trạch theo năm sinh/giới tính và gợi ý bất động sản hợp hướng
+
+## Tác giả & Kiến trúc hệ thống
+
+- Tác giả: **NguyenVuHuy** (`by NguyenVuHuy`)
+- Hồ sơ dự án & kiến trúc: [/gioi-thieu#tac-gia](/gioi-thieu#tac-gia)
+- Tệp thông tin tác giả chuẩn web: [/humans.txt](/humans.txt)

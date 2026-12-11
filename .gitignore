@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js & build artifacts
+.next/
+out/
+dist/
+build/
+.vercel/
+*.tsbuildinfo
+apps/web/next-env.d.ts
+
+# Generated vendor assets (copied by apps/web/scripts/copy-map-worker.mjs)
+apps/web/public/vendor/
+
+# Local ACID store, backups & runtime uploads
+.data/
+apps/web/public/uploads/
+
+# Remotion render outputs & cache
+.remotion/
+tools/remotion-studio/out/
+
+# Testing & coverage
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Environment & secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

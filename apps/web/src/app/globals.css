@@ -1,0 +1,576 @@
+/*! AnCư Spatial Realty — Designed & Built by NguyenVuHuy */
+@import "tailwindcss";
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+/* ───────────── 2026 Modern Luxury PropTech — Daylight Alabaster & Refined Obsidian ───────────── */
+:root {
+  --background: #f8f7f4;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-2: #f1efe9;
+  --muted: #4b5563;
+  --border: #e4e0d8;
+  --brand: #855818;
+  --brand-strong: #63400e;
+  --brand-fill: #855818;
+  --brand-fill-hover: #63400e;
+  --brand-soft: #f7efe0;
+  --accent: #0f6248;
+  --accent-soft: #f7efe0;
+  --accent-ink: #4a310b;
+  --gold-glow: #dfb567;
+  --danger: #b42318;
+  --danger-fill: #b42318;
+  --ring: rgb(133 88 24 / 0.22);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #090c12;
+    --foreground: #f8fafc;
+    --surface: #111620;
+    --surface-2: #19202e;
+    --muted: #9ca6b8;
+    --border: #242d3f;
+    --brand: #e2b86b;
+    --brand-strong: #efd093;
+    --brand-fill: #855818;
+    --brand-fill-hover: #6c4611;
+    --brand-soft: #261e12;
+    --accent: #4ade9e;
+    --accent-soft: #261e12;
+    --accent-ink: #efd093;
+    --gold-glow: #e6c075;
+    --danger: #f87171;
+    --danger-fill: #b42318;
+    --ring: rgb(226 184 107 / 0.28);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #090c12;
+  --foreground: #f8fafc;
+  --surface: #111620;
+  --surface-2: #19202e;
+  --muted: #9ca6b8;
+  --border: #242d3f;
+  --brand: #e2b86b;
+  --brand-strong: #efd093;
+  --brand-fill: #855818;
+  --brand-fill-hover: #6c4611;
+  --brand-soft: #261e12;
+  --accent: #4ade9e;
+  --accent-soft: #261e12;
+  --accent-ink: #efd093;
+  --gold-glow: #e6c075;
+  --danger: #f87171;
+  --danger-fill: #b42318;
+  --ring: rgb(226 184 107 / 0.28);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #f8f7f4;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-2: #f1efe9;
+  --muted: #4b5563;
+  --border: #e4e0d8;
+  --brand: #855818;
+  --brand-strong: #63400e;
+  --brand-fill: #855818;
+  --brand-fill-hover: #63400e;
+  --brand-soft: #f7efe0;
+  --accent: #0f6248;
+  --accent-soft: #f7efe0;
+  --accent-ink: #4a310b;
+  --gold-glow: #dfb567;
+  --danger: #b42318;
+  --danger-fill: #b42318;
+  --ring: rgb(133 88 24 / 0.22);
+}
+
+/* Guarantee >= 4.5:1 WCAG AA contrast on solid brand/danger/VIP badge fills across Light & Dark */
+.bg-accent.text-black {
+  background-color: #dfb86c;
+  color: #141008;
+}
+
+:root[data-theme="dark"] .bg-brand {
+  background-color: var(--brand-fill);
+}
+:root[data-theme="dark"] .bg-brand\/90 {
+  background-color: rgb(133 88 24 / 0.94);
+}
+:root[data-theme="dark"] .bg-brand-strong,
+:root[data-theme="dark"] .bg-brand.hover\:bg-brand-strong:hover,
+:root[data-theme="dark"] .hover\:bg-brand:hover {
+  background-color: var(--brand-fill-hover);
+}
+:root[data-theme="dark"] .bg-danger {
+  background-color: var(--danger-fill);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bg-brand {
+    background-color: var(--brand-fill);
+  }
+  :root:not([data-theme="light"]) .bg-brand\/90 {
+    background-color: rgb(133 88 24 / 0.94);
+  }
+  :root:not([data-theme="light"]) .bg-brand-strong,
+  :root:not([data-theme="light"]) .bg-brand.hover\:bg-brand-strong:hover,
+  :root:not([data-theme="light"]) .hover\:bg-brand:hover {
+    background-color: var(--brand-fill-hover);
+  }
+  :root:not([data-theme="light"]) .bg-danger {
+    background-color: var(--danger-fill);
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-strong);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-gold-glow: var(--gold-glow);
+  --color-danger: var(--danger);
+  --color-ring: var(--ring);
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 1.125rem;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -16px rgba(15, 23, 42, 0.1);
+  --shadow-float: 0 22px 48px -18px rgba(15, 23, 42, 0.18);
+}
+
+/* ───────────────────────── Base (inside @layer base so Tailwind utilities win) ───────────────────────── */
+@layer base {
+  html {
+    color-scheme: light dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :where(a, button, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  input:not([data-ai-search-input]):focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
+/* Explicit guarantee: inner AI search <input> never draws an inner rectangle; outer pill handles focus-within */
+input[data-ai-search-input],
+input[data-ai-search-input]:focus,
+input[data-ai-search-input]:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+/* ───────────────────── Modern Luxury Utilities ───────────────────── */
+@utility container-page {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+@utility glass {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  @apply backdrop-blur-xl backdrop-saturate-150;
+}
+
+@utility arch-grid-bg {
+  background-image: radial-gradient(
+    ellipse 70% 55% at 85% 0%,
+    color-mix(in srgb, var(--brand) 7%, transparent),
+    transparent 70%
+  );
+}
+
+@utility spatial-panel {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--shadow-float);
+}
+
+@utility editorial-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@utility editorial-card {
+  position: relative;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease;
+  &:hover {
+    transform: translate3d(0, -4px, 0);
+    box-shadow: var(--shadow-float);
+    border-color: color-mix(in srgb, var(--brand) 44%, var(--border));
+  }
+}
+
+@utility gold-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--brand) 36%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+@utility verified-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@utility fade-x {
+  mask-image: linear-gradient(to right, black calc(100% - 3rem), transparent);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ───────────────────────── 60fps GPU Motion Primitives ───────────────────────── */
+@keyframes float-subtle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes hero-pill-enter {
+  0% {
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-ken-burns {
+  0% {
+    transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale3d(1.055, 1.055, 1) translate3d(-0.9%, -0.6%, 0);
+  }
+}
+
+@keyframes gold-aura-drift {
+  0%,
+  100% {
+    transform: translate3d(-4%, -2%, 0) scale3d(1, 1, 1);
+  }
+  50% {
+    transform: translate3d(5%, 3%, 0) scale3d(1.08, 1.04, 1);
+  }
+}
+
+@keyframes gold-aura-drift-alt {
+  0%,
+  100% {
+    transform: translate3d(3%, 2%, 0) scale3d(1.04, 1, 1);
+  }
+  50% {
+    transform: translate3d(-5%, -3%, 0) scale3d(0.96, 1.06, 1);
+  }
+}
+
+@keyframes ticker-slide-fade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-ticker-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes marquee-x {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes tab-card-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale3d(0.985, 0.985, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+.animate-float-subtle {
+  animation: float-subtle 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-hero-pill-enter {
+  animation: hero-pill-enter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+.hero-kenburns-stage video,
+.hero-kenburns-stage img {
+  animation: hero-ken-burns 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-gold-aura {
+  animation: gold-aura-drift 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-gold-aura-alt {
+  animation: gold-aura-drift-alt 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-ticker-slide-fade {
+  animation: ticker-slide-fade 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-hero-ticker-progress {
+  transform-origin: left center;
+  animation: hero-ticker-progress 5000ms linear forwards;
+  will-change: transform;
+}
+
+.animate-marquee-x {
+  animation: marquee-x 38s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-x:hover,
+.animate-marquee-x:focus-within {
+  animation-play-state: paused;
+}
+
+.animate-tab-card-in {
+  animation: tab-card-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+/* Cursor-tracking radial champagne spotlight */
+.spotlight-card {
+  position: relative;
+  --spot-x: 50%;
+  --spot-y: 50%;
+}
+
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background: radial-gradient(
+    500px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in srgb, var(--gold-glow) 15%, transparent),
+    transparent 46%
+  );
+  transition: opacity 320ms ease;
+}
+
+.spotlight-card[data-spotlight="dark"]::after {
+  background: radial-gradient(
+    460px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(243, 210, 143, 0.2),
+    transparent 48%
+  );
+}
+
+.spotlight-card:hover::after {
+  opacity: 1;
+}
+
+/* ───────────────────────── View transitions ───────────────────────── */
+::view-transition-group(.morph) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+@keyframes via-blur {
+  30% {
+    filter: blur(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  .animate-float-subtle,
+  .animate-hero-pill-enter,
+  .hero-kenburns-stage video,
+  .hero-kenburns-stage img,
+  .animate-gold-aura,
+  .animate-gold-aura-alt,
+  .animate-ticker-slide-fade,
+  .animate-hero-ticker-progress,
+  .animate-marquee-x,
+  .animate-tab-card-in {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .spotlight-card::after {
+    display: none !important;
+  }
+
+  .editorial-card,
+  .editorial-card:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ───────────────────────── Map markers ───────────────────────── */
+.price-marker {
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: 600 12px/1.2 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--surface);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  transition: transform 150ms ease, background 150ms ease, color 150ms ease;
+}
+.price-marker[data-vip="true"] {
+  border-color: var(--gold-glow);
+}
+.price-marker[data-active="true"],
+.price-marker:hover {
+  background: var(--brand-fill);
+  color: #ffffff;
+  transform: scale(1.1);
+  z-index: 10;
+}
+
+/* ───────────────────────── Print Brochure ───────────────────────── */
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    --background: #ffffff;
+    --foreground: #0f172a;
+    --surface: #ffffff;
+    --surface-2: #f1efe9;
+    --muted: #4b5563;
+    --border: #d1d5db;
+    --brand: #855818;
+    --brand-strong: #63400e;
+    --brand-soft: #f7efe0;
+    --accent: #0f6248;
+    --accent-soft: #f7efe0;
+    --accent-ink: #4a310b;
+  }
+
+  header[role="banner"],
+  footer,
+  nav[aria-label="Điều hướng chính"],
+  nav[aria-label="Main navigation"],
+  [data-print-hide],
+  button[aria-label*="Trợ lý AI"] {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}

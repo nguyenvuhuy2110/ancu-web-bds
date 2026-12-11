@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test
+      - run: npx --workspace=web next typegen
+      - run: npx --workspace=web tsc --noEmit
+      - run: npm run lint -- --max-warnings=0
+      - name: Verify Clean-Prod Build (SEED_DEMO_DATA=0)
+        env:
+          APP_DEMO_MODE: "false"
+          DATA_DIR: /tmp/ancu-ci-clean-prod-data
+          ENABLE_DEMO_LOGIN: "0"
+          SEED_DEMO_DATA: "0"
+        run: npm run build
+      - name: Build Demo Bundle for Playwright E2E
+        env:
+          APP_DEMO_MODE: "true"
+          DATA_DIR: /tmp/ancu-ci-e2e-data
+          ENABLE_DEMO_LOGIN: "1"
+          SEED_DEMO_DATA: "1"
+        run: npm run build
+      - name: Install Playwright Chromium
+        run: npx --workspace=web playwright install --with-deps chromium
+      - name: Run Playwright E2E Suite
+        env:
+          APP_DEMO_MODE: "true"
+          AUTH_SECRET: ancu-ci-e2e-test-secret-key-min-32-chars
+          DATA_DIR: /tmp/ancu-ci-e2e-data
+          ENABLE_DEMO_LOGIN: "1"
+          SEED_DEMO_DATA: "1"
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+        run: |
+          npm run start -w web &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:3000/api/health > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:3000/api/health > /dev/null
+          npm run test:e2e -w web
