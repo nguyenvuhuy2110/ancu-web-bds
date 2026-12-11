@@ -1,39 +1,168 @@
-# AnCư – Nền tảng Bất động sản AI-first & PropTech 3D/GIS
+<div align="center">
 
-> **AnCư Spatial Realty · by NguyenVuHuy** — Thiết kế thương hiệu, kiến trúc hệ thống Full-Stack & trải nghiệm 3D/GIS bởi **NguyenVuHuy**.
+# AnCư Spatial Realty
 
-Nền tảng mua bán và cho thuê bất động sản tại Việt Nam (TP.HCM, Hà Nội, Đà Nẵng) xây dựng trên **Next.js 16.5**, **React 19** và **Tailwind CSS 4**, hỗ trợ song ngữ VI/EN, tìm kiếm ngôn ngữ tự nhiên AI, định giá AVM, mặt bằng CAD 2D ↔ nội thất 3D WebGL, sa bàn GIS vệ tinh và Tour 360°/Video.
+**Nền tảng Bất động sản AI-first & PropTech 3D / GIS**
 
-Hệ thống sẵn sàng vận hành Production với phân quyền 4 vai trò (Khách – Môi giới – Kiểm duyệt viên – Quản trị viên), tầng lưu trữ tệp ACID (`store.json` + `store.lock` + sao lưu xoay vòng 7 ngày) mặc định cùng tuỳ chọn mở rộng S3/R2, Redis và schema mục tiêu PostgreSQL/Prisma, xác thực OTP SMS/Zalo ZNS + WebAuthn FIDO2 Passkey, thanh toán VNPay/MoMo HMAC IPN, cổng quản trị `/admin`, CRM môi giới `/quan-ly` và hộp thư riêng tư `/tin-nhan`.
+[![Next.js](https://img.shields.io/badge/Next.js-16.5-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19.3-149ECA?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Three.js](https://img.shields.io/badge/Three.js-WebGL_3D-000000?style=flat-square&logo=threedotjs&logoColor=white)](https://threejs.org/)
+[![MapLibre GL](https://img.shields.io/badge/MapLibre_GL-GIS_3D-396CB2?style=flat-square&logo=maplibre&logoColor=white)](https://maplibre.org/)
+[![Vitest](https://img.shields.io/badge/Vitest-192%20passed-6E9F18?style=flat-square&logo=vitest&logoColor=white)](#kiểm-thử--chất-lượng)
+[![Playwright](https://img.shields.io/badge/Playwright-29%20E2E%20%2B%20WCAG%20AA-2EAD33?style=flat-square&logo=playwright&logoColor=white)](#kiểm-thử--chất-lượng)
 
-## Chạy dự án
+[Tính năng](#tính-năng-nổi-bật) · [Công nghệ](#công-nghệ-sử-dụng) · [Kiến trúc](#kiến-trúc-hệ-thống) · [Cài đặt](#cài-đặt--chạy-local) · [Production & Docker](#triển-khai-production--docker) · [Kiểm thử](#kiểm-thử--chất-lượng)
 
-```powershell
-npm.cmd install      # cài dependency cho toàn bộ monorepo
-npm.cmd run dev      # http://localhost:3000
-npm.cmd run test     # chạy bộ kiểm thử Vitest (192 test / 6 file: Blueprint CV 2D/3D, 84/84 Media aHash & Onshore GPS Bounds, WebGL Map 3D, RBAC/Security, Prod Hardening & API)
-npm.cmd run test:e2e # chạy 29 luồng Playwright E2E (25 chức năng + 51-view Visual & WCAG 2.1 AA axe QA trên 17 tuyến đường × 3 chế độ)
-npm.cmd run build    # build production (cả bản demo ENABLE_DEMO_LOGIN=1 & bản clean-prod SEED_DEMO_DATA=0 đều xanh 0 lỗi)
-npm.cmd run create-admin -- --phone 0901234567 --name "Quản trị viên AnCư" # khởi tạo tài khoản Admin thật đầu tiên
+</div>
+
+---
+
+## Tổng quan
+
+**AnCư Spatial Realty** là nền tảng mua bán và cho thuê bất động sản tại Việt Nam (TP.HCM, Hà Nội, Đà Nẵng) xây dựng theo kiến trúc **Full-Stack Next.js 16.5 (App Router + Cache Components)**. Hệ thống kết hợp **Computer Vision chuyển bản vẽ CAD 2D thành mô hình nội thất 3D WebGL**, **Sa bàn vệ tinh GIS 3D theo ranh đất thực**, **Trợ lý AI & định giá AVM thời gian thực**, cùng đầy đủ nghiệp vụ vận hành Production (RBAC 4 vai trò, CRM môi giới, cổng quản trị `/admin`, thanh toán VNPay/MoMo/VietQR, OTP & WebAuthn Passkey).
+
+---
+
+## Tính năng nổi bật
+
+### 🏛️ Không gian 3D, Bản vẽ CAD & Bản đồ Vệ tinh GIS
+- **AI Blueprint → 2D CAD & 3D WebGL (v3):** Tải ảnh bản vẽ mặt bằng 1–6 tầng (tự động tách nhiều tầng trong 1 ảnh hoặc ghép nhiều ảnh rời); hỗ trợ 4 chế độ tách tường (`Tự động`, `Tường đậm CAD`, `Nét mảnh / Bản vẽ màu`, `AutoCAD nét xám & cột`), tự khử bậc cầu thang, chống tràn nền ngoài và chia vùng không gian mở.
+- **Mini-CAD Editor trực quan:** 6 công cụ chỉnh sửa ngay trên `/dang-tin` (`Chọn phòng`, `Vẽ tường`, `Xoá tường`, `Đặt cửa đi`, `Đặt cửa sổ`, `Vẽ phòng`, 20 bước hoàn tác) đồng bộ tức thì sang 2D và 3D.
+- **Nội thất 3D Dollhouse & Trích lục 1/500:** Hiển thị tường xẻ ô cửa thực, 26 loại thiết bị/nội thất theo tỷ lệ mét, xếp chồng/tách lớp đa tầng 3D và sơ đồ trích lục địa chính 1/500 cho đất nền.
+- **Sa bàn Dự án 3D & Bản đồ Vệ tinh GIS:** `Tower3DExplorer` cắt lớp cao độ vào từng loại căn hộ, kết hợp lớp Three.js WebGL đặt đúng phương vị thửa đất và bóng đổ mặt trời trên nền vệ tinh thực.
+- **Đa phương tiện đồng bộ:** Bộ ảnh riêng biệt cho từng BĐS & dự án, Tour 360° equirectangular, Video Tour H.264 `faststart` và Virtual Staging.
+
+### 🤖 AI, Tìm kiếm & Dữ liệu Thời gian thực
+- **Tìm kiếm AI & Trợ lý 24/7:** Tìm kiếm ngôn ngữ tự nhiên, giọng nói, `Ctrl+K`, lọc theo bán kính bản đồ và Trợ lý AI trả về thẻ BĐS, tính vay, thuế phí, phong thủy Bát Trạch.
+- **Thị trường & Định giá AVM thời gian thực:** Tự động đồng bộ năm/quý hiện tại (`Asia/Ho_Chi_Minh`), tổng hợp đơn giá/m², tỷ suất cho thuê và chuỗi **6 quý gần nhất** qua `GET /api/metrics/realtime`.
+- **Bộ công cụ pháp lý & Open API:** Soi Sổ hồng OCR, Cọc ký số SHA-256, Thuế phí & ROI 5 năm, Phong thủy Bát Trạch, Programmatic SEO `/nha-dat/[slug]`, `/llms.txt` và `/api/mcp` (JSON-RPC 2.0).
+
+### 💼 Vận hành Sàn, CRM & Cổng Quản trị
+- **Studio Đăng tin 2 cột (`/dang-tin`, `/dang-tin/[id]/sua`):** Xem trước song song 2D CAD / 3D WebGL / Trích lục 1/500 theo thời gian thực khi nhập thông số.
+- **CRM Môi giới (`/quan-ly`):** Bảng Kanban 4 cột kéo-thả, lịch xem nhà theo tuần, chấm điểm Lead bằng AI, xuất lịch `.ics` (RFC 5545) và CSV UTF-8 BOM.
+- **Cổng Quản trị (`/admin`):** 13 trang quản lý (Tổng quan KPI, Tin đăng, Kiểm duyệt, Báo cáo, Dự án 3D Builder, Cẩm nang, Người dùng, Môi giới, Đơn hàng, Gói dịch vụ, Liên hệ, Nhật ký, Cài đặt sàn).
+- **Tương tác & Thông báo:** Hộp thư riêng tư `/tin-nhan`, đánh giá môi giới 1–5 sao xác thực lịch hẹn, cảnh báo giảm giá & tin mới khớp bộ lọc, theo dõi lượt xem thực và tỷ lệ chuyển đổi.
+
+### 🔐 Bảo mật, Thanh toán & Production-Ready
+- **Xác thực & Phân quyền 4 vai trò:** Khách, Môi giới, Kiểm duyệt viên, Quản trị viên; OTP CSPRNG qua eSMS/Zalo ZNS (fail-loud ở Production), WebAuthn FIDO2 Passkey và phiên HMAC-SHA256.
+- **Thanh toán chuẩn máy chủ:** Tính giá phía server, đơn hàng `pending` xác thực qua webhook **VNPay (HMAC-SHA512)**, **MoMo (HMAC-SHA256)**, VietQR duyệt thủ công và biên lai email (Resend).
+- **Lưu trữ linh hoạt & Bảo vệ vận hành:** Kho ACID JSON mặc định (`store.json` + `store.lock` + backup xoay vòng 7 ngày), hỗ trợ mở rộng **S3/Cloudflare R2**, **Upstash Redis**, **PostgreSQL + PostGIS (Prisma)**, chế độ bảo trì HTTP `503` và song ngữ **VI / EN** (quy đổi USD).
+
+---
+
+## Công nghệ sử dụng
+
+| Tầng hệ thống | Công nghệ |
+|---|---|
+| **Framework & UI** | Next.js 16.5 (App Router, Cache Components), React 19.3, TypeScript 5, Tailwind CSS 4, Lucide Icons |
+| **3D, CAD & GIS** | Three.js (WebGL Dollhouse & Tower 3D), MapLibre GL JS (Satellite GIS 3D), Sharp (CV Blueprint Engine & WebP/aHash) |
+| **Lưu trữ & Hạ tầng** | ACID File Store mặc định · Tuỳ chọn PostgreSQL 17 + PostGIS / Prisma, Redis 7 / Upstash, S3 / Cloudflare R2, Typesense 27 |
+| **Xác thực & Thanh toán** | WebAuthn (`@simplewebauthn`), eSMS / Zalo ZNS OTP, VNPay v2.1.0, MoMo v2, VietQR, Resend Email |
+| **Media Studio** | Remotion 4 (`tools/remotion-studio`) xuất video tour H.264 faststart |
+| **Kiểm thử & CI** | Vitest 5, Playwright (`@axe-core/playwright` WCAG 2.1 AA), ESLint 10, GitHub Actions |
+
+---
+
+## Kiến trúc hệ thống
+
+```mermaid
+flowchart LR
+  User["Trình duyệt (VI / EN)"] --> Web["Next.js 16.5 App Router\n(Proxy · RBAC · Cache Components)"]
+  Web --> Spatial["Engine 2D/3D & GIS\n(Blueprint CV · Three.js · MapLibre)"]
+  Web --> Domain["Nghiệp vụ & API\n(Search · AVM · CRM · Admin · MCP)"]
+  Domain --> Store["Kho dữ liệu ACID\n(.data/store.json + Backup 7 ngày)"]
+  Domain --> Media["Lưu trữ Media\n(Local Volume / S3 · R2)"]
+  Domain -. "Tuỳ chọn Production" .-> External["PostgreSQL PostGIS · Redis\nVNPay · MoMo · OTP · Gemini · Sentry"]
 ```
 
-### Khởi tạo Production sạch (`SEED_DEMO_DATA=0`) & Docker Compose
+---
 
-```powershell
-# 1. Tạo tài khoản Quản trị viên đầu tiên trong store sạch (không nạp dữ liệu mẫu)
-$env:DATA_DIR="C:\path\to\.data"
-npm.cmd run create-admin -- --phone 0901234567 --name "Nguyễn Văn Quản Trị" --email admin@ancu.vn
+## Cấu trúc thư mục
+
+```text
+.
+├── apps/
+│   └── web/                      # Ứng dụng Next.js chính
+│       ├── e2e/                  # Kiểm thử Playwright E2E + Visual/WCAG AA
+│       ├── public/               # Ảnh BĐS/dự án, Panorama 360°, Video MP4, PWA icons
+│       ├── scripts/              # copy-map-worker.mjs & create-admin.mjs
+│       ├── src/
+│       │   ├── app/              # App Router pages & REST/MCP API routes
+│       │   ├── components/       # UI, CAD 2D/Editor, Three.js 3D, MapLibre GIS, Admin
+│       │   └── lib/              # Blueprint CV, FloorPlan BIM, Store ACID, Auth, Integrations
+│       └── Dockerfile            # Docker standalone production
+├── packages/
+│   └── db/prisma/                # Schema mục tiêu PostgreSQL 17 + PostGIS + pgvector
+├── infra/
+│   ├── docker-compose.yml        # Hạ tầng phát triển (Postgres, Redis, Typesense)
+│   └── docker-compose.prod.yml   # Hạ tầng Production (kèm profile --profile postgres)
+├── tools/
+│   └── remotion-studio/          # Studio dựng video tour kiến trúc bằng Remotion 4
+├── .github/workflows/ci.yml      # Pipeline CI tự động (Lint, Typecheck, Test, Dual Build, E2E)
+└── .env.example                  # Danh mục đầy đủ biến môi trường
 ```
+
+---
+
+## Cài đặt & Chạy local
+
+**Yêu cầu:** Node.js `>= 22` và npm `>= 10`.
 
 ```bash
-# 2. Chạy Production với Docker Compose (mặc định dùng file-backed ACID store tại volume /app/.data, SEED_DEMO_DATA=0, ENABLE_DEMO_LOGIN=0, PAYMENT_SANDBOX_SIMULATOR=0)
+# 1. Tải mã nguồn
+git clone https://github.com/nguyenvuhuy2110/ancu-web-bds.git
+cd ancu-web-bds
+
+# 2. Cài đặt dependencies
+npm install
+
+# 3. (Tuỳ chọn) Sao chép biến môi trường mẫu
+cp .env.example .env.local
+
+# 4. Khởi chạy môi trường phát triển tại http://localhost:3000
+npm run dev
+```
+
+> **Lưu ý trên Windows PowerShell:** Nếu PowerShell chặn chạy script `npm.ps1`, hãy thay `npm` / `npx` bằng `npm.cmd` / `npx.cmd` (hoặc chạy trong CMD / Git Bash).
+
+### Lệnh thường dùng
+
+| Lệnh | Mô tả |
+|---|---|
+| `npm run dev` | Chạy dev server tại `http://localhost:3000` |
+| `npm run build` | Build bản Production (`apps/web`) |
+| `npm run start` | Khởi chạy bản build Production |
+| `npm run lint` | Kiểm tra ESLint (0 cảnh báo) |
+| `npm run test` | Chạy bộ kiểm thử Vitest (Unit, CV, Media, Security, API) |
+| `npm run test:e2e` | Chạy bộ kiểm thử Playwright E2E + Visual/WCAG AA |
+| `npm run create-admin -- --phone 0901234567 --name "Admin"` | Khởi tạo tài khoản Quản trị viên đầu tiên |
+
+---
+
+## Triển khai Production & Docker
+
+Mặc định ở Production, hệ thống chạy **kho tệp ACID bền vững** (`DATA_DIR/store.json` + `UPLOAD_DIR`), **tắt** đăng nhập Demo (`ENABLE_DEMO_LOGIN=0`), dữ liệu mẫu (`SEED_DEMO_DATA=0`) và cổng giả lập thanh toán (`PAYMENT_SANDBOX_SIMULATOR=0`). Xem đầy đủ biến môi trường tại [.env.example](./.env.example).
+
+### 1. Tạo tài khoản Admin đầu tiên (Clean-Prod)
+```bash
+DATA_DIR=./apps/web/.data \
+  npm run create-admin -- --phone 0901234567 --name "Quản trị viên AnCư" --email admin@ancu.vn
+```
+
+### 2. Chạy với Docker Compose
+```bash
+# Mặc định (ACID volume /app/.data + Redis + Typesense)
 AUTH_SECRET="chuoi-bi-mat-ngau-nhien-toi-thieu-32-ky-tu" \
 TYPESENSE_API_KEY="khoa-typesense-production-manh" \
 NEXT_PUBLIC_SITE_URL="https://ancu.vn" \
 SEED_DEMO_DATA=0 \
   docker compose -f infra/docker-compose.prod.yml up -d --build
+```
 
-# 3. (Tuỳ chọn) Chỉ bật PostgreSQL PostGIS 17 khi đã cài thêm driver `pg` và kích hoạt DATABASE_URL:
+```bash
+# Tuỳ chọn: kích hoạt thêm PostgreSQL 17 + PostGIS
 AUTH_SECRET="chuoi-bi-mat-ngau-nhien-toi-thieu-32-ky-tu" \
 TYPESENSE_API_KEY="khoa-typesense-production-manh" \
 POSTGRES_PASSWORD="mat-khau-postgres-manh" \
@@ -43,91 +172,23 @@ SEED_DEMO_DATA=0 \
   docker compose -f infra/docker-compose.prod.yml --profile postgres up -d --build
 ```
 
-> Trên Windows PowerShell bị chặn script `npm.ps1`, hãy dùng `npm.cmd` (hoặc chạy trong CMD / Git Bash).
-> Mặc định runtime sử dụng kho tệp ACID bền vững (`DATA_DIR/store.json` + `UPLOAD_DIR`, không yêu cầu `DATABASE_URL` hay driver `pg`); `postgres` trong `infra/docker-compose.prod.yml` nằm sau profile tuỳ chọn `--profile postgres` để `GET /api/health` trả HTTP 200 ngay khi khởi chạy. Schema mục tiêu `packages/db/prisma/schema.prisma` sẵn sàng khi kích hoạt PostgreSQL + Prisma.
-> Môi trường Production bắt buộc đặt `AUTH_SECRET` (`>= 16` ký tự, khuyến nghị `>= 32` ký tự) và `TYPESENSE_API_KEY` (khi dùng Docker Compose); mặc định **tắt** đăng nhập Demo (`ENABLE_DEMO_LOGIN=0`), dữ liệu mẫu (`SEED_DEMO_DATA=0`) và cổng giả lập thanh toán (`PAYMENT_SANDBOX_SIMULATOR=0`). `NEXT_PUBLIC_SITE_URL` được truyền cả lúc build (`build.args` / `ARG` trong Dockerfile) lẫn runtime. Nếu thiếu khoá SMS OTP (`ZALO_ZNS_TOKEN` / `ESMS_*`) ở Production, `issueOtpChallenge()` sẽ từ chối rõ ràng thay vì âm thầm ghi log; kiểm tra trạng thái tích hợp và cảnh báo vận hành tại `GET /api/health`.
-> Chỉ bật `TRUST_PROXY=1` khi chạy sau reverse proxy tin cậy (Cloudflare, Nginx, ALB) để chống giả mạo header `X-Forwarded-For`. Xem đầy đủ biến môi trường tại [`.env.example`](./.env.example).
-
-## Cấu trúc
-
-```
-web_bds/
-├── apps/web/                         # Next.js 16.5 (App Router, Cache Components, React 19.3)
-│   ├── e2e/                          # marketplace.spec.ts (CAD 2D/3D BIM Doorways & Fixtures, LandLotPlan 1/500, ProjectPropertySetShowcase, GIS Satellite Solar Shadows & 84-Photo Media) & visual-a11y.spec.ts (51-view Visual + axe WCAG AA)
-│   ├── public/                       # 69 ảnh AI gốc riêng biệt cho 23 BĐS (`/images/units/<id>/01..03.jpg`), 15 ảnh dự án (`/images/projects/<slug>/*-2027.jpg`), ảnh cầu 360° 2:1 (`2048×1024`, `/images/panoramas/*`), 34 ảnh nền tảng, 3 icon PWA (`/images/icons/*`) & video tour H.264 faststart 1280×720 30fps (`/videos/*`)
-│   ├── scripts/                      # copy-map-worker.mjs & create-admin.mjs (CLI khởi tạo Admin thật đầu tiên)
-│   └── src/
-│       ├── app/
-│       │   ├── /                     # Trang chủ Modern Luxury PropTech 60fps song ngữ VI/EN (`0 <canvas>`, 5 trải nghiệm chuyển động GPU: Hero Ken-Burns + ticker 5s, `MarketPulseMarquee`, `AnimatedCounter`, tab lọc tức thì `HomeFeaturedShowcase`, `SpotlightCard`; thẻ `ListingCard` không vạch chia ngang, đồng chiều cao 100% & lướt xem nhanh ảnh phòng)
-│       │   ├── /tim-kiem             # Khám phá Split / Full-Screen **Bản đồ Vệ tinh GIS 3D Sa Bàn (`parcel-footprints.ts` + `ancu-serviced-webgl-3d` + `ancu-serviced-shadow`)**: thửa đất xoay đúng góc phương vị mặt đường thực tế (ưu tiên `bearingDeg`/`lotWidthM`/`lotDepthM` tuỳ chỉnh từ tin đăng & dự án), bóng đổ mặt trời Đông Nam `132°` & lưới thẻ đồng chiều cao 100%
-│       │   ├── /nha-dat/[slug]       # Programmatic SEO theo khu vực × loại BĐS (FAQPage + ItemList)
-│       │   ├── /bat-dong-san/[slug]  # Chi tiết tin: Bộ 3 ảnh AI gốc đồng nhất, Video H.264 `faststart`, Tour 360° khớp phân khúc (`pano-office`/`pano-nordic`/`pano-townhouse`), **Mặt bằng CAD 2D chuẩn thị trường (`FloorPlanExplorer` / `<LandLotPlan />` 1/500 cho đất nền) ↔ Nội thất 3D `Dollhouse3DViewer` mở cửa thông phòng + đủ 26 thiết bị + AO**, Virtual Staging, Lịch sử giá 6 quý gần nhất, đặt lịch `.ics`, OG động
-│       │   ├── /du-an & /[slug]      # 5 dự án tâm điểm: **Sa bàn Kiến trúc `Tower3DExplorer`** (bối cảnh đá travertine maquette, cột mega-column, lam kỹ thuật mái, cắt tầng đi thẳng vào căn hộ 3D) + **`<ProjectPropertySetShowcase />` (`Bộ sưu tập Loại hình Căn hộ & Không gian mẫu` từ `property-sets.ts`)**, Bảng hàng 72 căn & Tiến độ bàn giao
-│       │   ├── /dinh-gia             # Tự định giá nhà đất bằng AI (AVM thời gian thực) + giá thuê, xu hướng 6 quý gần nhất & quy đổi USD
-│       │   ├── /thi-truong           # Báo cáo thị trường thời gian thực 6 quý gần nhất, thống kê mua bán / cho thuê live & 4 động lực vĩ mô
-│       │   ├── /moi-gioi & /[id]     # Danh bạ (trạng thái rỗng sạch) & hồ sơ môi giới CCHN kèm Đánh giá 1–5 sao xác thực lịch hẹn
-│       │   ├── /so-sanh              # Bảng đối chiếu song song tối đa 4 bất động sản
-│       │   ├── /bang-gia             # Gói tin VIP, Môi giới Pro & Mã khuyến mãi (tạo đơn pending tính giá phía server -> VNPay / MoMo / VietQR)
-│       │   ├── /thanh-toan/ket-qua   # Trang kết quả thanh toán có khoá quyền chủ đơn/Admin chống IDOR (đọc trạng thái đơn từ store, mã VietQR, liên kết tin VIP)
-│       │   ├── /thanh-toan/sandbox/[orderId] # Trình mô phỏng cổng VNPay/MoMo Sandbox gửi IPN ký HMAC thật (chỉ mở khi bật cờ demo/sandbox)
-│       │   ├── /dang-nhap            # OTP CSPRNG (eSMS/Zalo ZNS), WebAuthn FIDO2 Passkey thật, eKYC (ẩn Demo khi tắt cờ)
-│       │   ├── /forbidden            # Trang 403 khi không đủ vai trò truy cập
-│       │   ├── /bao-tri              # Trang bảo trì (được proxy.ts trả HTTP 503 + Retry-After: 3600 cho khách vãng lai)
-│       │   ├── /tin-nhan             # Hộp thư riêng tư theo người tham gia + Trợ lý Môi giới AI 24/7
-│       │   ├── /cong-cu              # Bộ 4 công cụ: Soi Sổ hồng OCR, Cọc ký số SHA-256, Thuế phí & ROI 5 năm, Phong thủy Bát Trạch
-│       │   ├── /cam-nang & /[slug]   # Cẩm nang Bảng giá đất thị trường, Sổ hồng điện tử & Chiến lược BĐS (đọc bài đã xuất bản từ CMS)
-│       │   ├── /dang-tin & /[id]/sua # **PropTech 2D/3D/GIS Creator Studio 2 cột (`max-w-7xl`)**: liên kết dự án + 1-click nạp mẫu `PropertyImageSet`, thông số kiến trúc & pháp lý, toạ độ vệ tinh GIS + góc xoay trục đường `bearingDeg` + kích thước lô đất, gắn nhãn từng phòng `linkedRooms`, Studio Tour 360° & Video, cột phải xem trước trực tiếp Mặt bằng CAD 2D ↔ Nội thất 3D / Trích lục 1/500 `<LandLotPlan />`
-│       │   ├── /tai-khoan/**         # Khu vực Tài khoản (5 trang): Hồ sơ/eKYC/Passkey, Tin của tôi (KPI Hiệu suất tin đăng & chuyển đổi Lead/Views), Thông báo, Thanh toán, NĐ 13/2023
-│       │   ├── /quan-ly              # CRM riêng của Môi giới: Kanban 4 cột kéo-thả, Lịch xem nhà theo tuần, xuất lịch .ics (RFC 5545), ghi chú & Xuất CSV
-│       │   ├── /admin/**             # Cổng Quản trị single-header (13 trang): Tổng quan KPI, Tin đăng, Kiểm duyệt, Báo cáo, **Dự án (`/admin/du-an` Full 3D Tower & GIS Builder kèm xem trước `<Tower3DExplorer />` trực tiếp)**, Cẩm nang, Người dùng, Môi giới, Đơn hàng, Gói dịch vụ, Liên hệ, Nhật ký, Cài đặt
-│       │   ├── /quy-che-hoat-dong    # Quy chế hoạt động Sàn TMĐT (NĐ 52/2013 & NĐ 85/2021)
-│       │   ├── /chinh-sach-bao-mat   # Chính sách bảo mật & Bảo vệ dữ liệu cá nhân (NĐ 13/2023/NĐ-CP)
-│       │   ├── /dieu-khoan-su-dung   # Điều khoản sử dụng dịch vụ & lưu ý công cụ AI
-│       │   ├── /giai-quyet-khieu-nai # Quy trình giải quyết khiếu nại 4 bước & SLA
-│       │   ├── /gioi-thieu           # Giới thiệu AnCư, sứ mệnh, chuẩn pháp lý & đội ngũ
-│       │   ├── /tro-giup             # Trung tâm trợ giúp FAQ tìm kiếm tức thì + FAQPage JSON-LD
-│       │   ├── /lien-he              # Biểu mẫu liên hệ lưu trực tiếp vào /admin/lien-he (POST /api/contact)
-│       │   └── /api/                 # /api/metrics/realtime · /api/listings/[id]/view · /api/upload · /api/media/[filename] · /api/admin/cleanup-media · /api/auth/passkey/* · /api/payments/{vnpay,momo}/ipn · /api/payments/sandbox/complete · /api/ai/assistant · /api/suggest · /api/listings · /api/contact · /api/mcp · /api/health
-│       ├── components/               # Modern Luxury PropTech UI (`logo.tsx`, `site-header.tsx`, `motion/scroll-reveal.tsx`, `ai-search-box.tsx`), Topological CAD & 3D ArchViz (`listing/floor-plan.tsx`, `listing/land-lot-plan.tsx`, `three/dollhouse-3d-viewer.tsx`, `three/tower-3d-explorer.tsx`, `listing/virtual-tour.tsx`, `listing/gallery.tsx`), GIS Satellite 3D Sa Bàn (`map/serviced-3d-layer.ts`, `map/listing-map.tsx`), `AdminShell`, `PriceText`, `CalendarExportButton`, AI Assistant
-│       └── lib/                      # floor-plan.ts (`generateArchitecturalBlueprint` BIM 7 archetypes), data/{property-sets.ts, parcel-footprints.ts, images.ts, listings.ts, projects.ts, market.ts}, alerts-engine.ts, ics.ts, i18n.ts, config-diagnostics.ts, store.ts (ACID lock + backup + clean boot), db/postgres-adapter.ts, storage/media-storage.ts, logger.ts, client-ip.ts, redis-rate-limit.ts, integrations/{otp,webauthn,payment-gateway,email}, auth/authz, image-upload.ts (sharp), queries
-├── apps/web/Dockerfile               # Container production (Next.js standalone, VOLUME /app/.data, DATA_DIR & UPLOAD_DIR, healthcheck)
-├── infra/docker-compose.yml          # Hạ tầng dev: PostgreSQL 17 + PostGIS, Redis 7, Typesense 27
-├── infra/docker-compose.prod.yml     # Hạ tầng production: Web + Redis 7 + Typesense 27 mặc định (file-backed volume) + PostgreSQL PostGIS 17 tuỳ chọn (`--profile postgres`) kèm healthchecks
-├── .github/workflows/ci.yml          # CI tự động: Vitest, next typegen, TypeScript, ESLint, Clean-Prod build, Demo build & Playwright E2E
-├── .env.example                      # Mẫu đầy đủ biến môi trường Production (Storage/S3, DB/Redis, OTP/ZNS, Resend, VNPay/MoMo, WebAuthn, Sentry)
-└── packages/db/prisma/               # Schema mục tiêu PostgreSQL 17 + PostGIS + pgvector phủ đầy đủ thực thể & dữ liệu seed chuẩn (tuỳ chọn kích hoạt)
-```
-
-## Tính năng nổi bật
-
-| Tính năng | Ghi chú |
-|---|---|
-| Modern Luxury PropTech 60fps Homepage Motion & Thẻ `ListingCard` Không Viền Chia Đồng Chiều Cao | Trang chủ **0 WebGL (`0 <canvas>`)** vận hành **5 trải nghiệm chuyển động GPU 60fps** (tôn trọng `prefers-reduced-motion: reduce`): **(1)** Hero Ken-Burns + ánh vàng Champagne-Gold & ticker BĐS xác thực tự chuyển mỗi 5s, **(2)** băng chạy thông tin thị trường song ngữ `MarketPulseMarquee` (`0px` tràn ngang), **(3)** bộ đếm KPI `AnimatedCounter`, **(4)** bộ lọc danh mục tức thì `HomeFeaturedShowcase` (`Tất cả`, `Căn hộ`, `Biệt thự`, `Nhà phố`, `Văn phòng`) và **(5)** hiệu ứng tâm sáng theo trỏ chuột `SpotlightCard`; thẻ **`ListingCard` không vạch chia ngang** (`borderBottomWidth: 0px` khung ảnh bo góc lồng trong nền thẻ + capsule thông số liền mạch `borderTopWidth: 0px`), **đồng nhất 100% chiều cao (`0px` lệch)** giữa mọi loại hình BĐS trên `/`, `/tim-kiem`, `/du-an/[slug]`, `/da-luu`, `/moi-gioi/[id]` kèm thanh lướt xem nhanh đa ảnh phòng ngay trên thẻ |
-| Studio Đăng & Sửa Tin 2D/3D/GIS 2 Cột (`/dang-tin`, `/dang-tin/[id]/sua`) & Trình Dựng Tháp Dự Án 3D (`/admin/du-an`) | **`PostListingForm` & `EditListingForm` (`max-w-7xl`)** cung cấp không gian sáng tạo 2 cột: cột trái cấu hình liên kết Dự án + chọn nhanh 1-click gói mẫu `PropertyImageSet`, thông số công năng & pháp lý (`bathrooms`, `floors`, `direction`, `legal`, `furnished`, kích thước lô `lotWidthM × lotDepthM`), định vị vệ tinh GIS & thanh trượt góc xoay mặt tiền theo trục đường (`bearingDeg`), gắn nhãn phòng cho từng ảnh tải lên để sinh tự động sơ đồ `linkedRooms`, hộp Studio Tour 360° (`ARCHETYPE_PANORAMAS` hoặc tải ảnh 2:1 `/api/upload`) & Video Tour; **cột phải sticky `StudioLivePreviewPanel`** dựng trực tiếp **Mặt bằng CAD 2D ↔ Mô hình Nội thất 3D WebGL (`<FloorPlanExplorer />`)** hoặc **Trích lục Địa chính CAD 1/500 (`<LandLotPlan />`)** ngay khi gõ. Trên **`/admin/du-an`**, Admin tải bộ ảnh dự án WebP (Cover/Masterplan/Amenity), cấu hình toạ độ & ranh đất GIS, thiết kế **1–4 toà tháp 3D tuỳ chỉnh (`customTowers`: tên tháp & số tầng)** kèm khung **xem trước trực tiếp `<Tower3DExplorer />`** và tự động sinh bộ thẻ `PropertyImageSet` trên `/du-an/[slug]` |
-| Topological BIM Mặt Bằng CAD 2D ↔ Nội Thất 3D Chân Thực (`floor-plan.ts`, `dollhouse-3d-viewer.tsx`, `land-lot-plan.tsx`) | `generateArchitecturalBlueprint()` dựng mặt bằng kỹ thuật CAD chuẩn thị trường Việt Nam cho **7 loại hình** (`studio`, `can-ho-1pn`, `can-ho-2pn`, `can-ho-3pn`, `penthouse-villa`, `nha-pho` chuyển tầng `Tầng trệt` ↔ `Tầng lầu điển hình`, `van-phong` thương mại) với **100% phòng kết nối qua cửa thật (BFS reachability)**, tách rời `wc_master` & `wc_common` + từng phòng ngủ độc lập, tường đôi chịu lực, cung mở cửa `90°`, ray cửa lùa, cửa sổ chu vi ngoài và **26 ký hiệu thiết bị CAD**. `<Dollhouse3DViewer />` dựng khối 1:1 theo mét thật: tường xẻ ô cửa có lanh-tô `2.15m`, cánh cửa gỗ mở `38°` có tay nắm đồng, cửa chính khoá thông minh, cửa lùa ban công rèm voan, đủ **26/26 thiết bị thực tế** (TV OLED 65", bếp từ + hút mùi + chậu vòi + tủ lạnh 2 cánh + tháp giặt sấy WashTower, bồn cầu treo + lavabo gương LED + vách tắm kính đứng + bồn tắm nằm, thang bộ bậc bay + ô tô nhà phố, cụm bàn làm việc đa màn hình + phòng họp kính 12 chỗ văn phòng) và **bóng tiếp xúc Ambient Occlusion (AO)** tại mọi chân tường/nội thất; riêng `dat-nen` hiển thị **Sơ đồ Trích lục & Quy hoạch 1/500 `<LandLotPlan />`** (`M1`–`M4` VN-2000, đường `10,5m`, chỉ giới đường đỏ & chỉ giới xây dựng) |
-| Sa Bàn Kiến Trúc Dự Án & Bộ Sưu Tập `PropertyImageSet` (`tower-3d-explorer.tsx`, `property-sets.ts`) | `Tower3DExplorer` nâng cấp chuẩn mô hình vật lý triển lãm kiến trúc (bối cảnh lân cận đá travertine phân tầng có chỉ tầng & bóng AO thay cho khối hộp tối hoạt hình, cột chịu lực góc mega-column, hệ đố kính `1.2m` Low-E, ban công logia âm trần gỗ, tum lam che kỹ thuật mái `mechanical louver screen`, khối đế thương mại hai tầng & cảnh quan đa lớp) liên thông trực tiếp vào căn hộ 3D CAD. Đồng thời `property-sets.ts` định nghĩa **20 bộ `PropertyImageSet` chuẩn hoá** (`15` bộ loại hình căn hộ/biệt thự/shophouse điển hình của 5 dự án = 3 bộ/dự án hiển thị qua `<ProjectPropertySetShowcase />` trên `/du-an/[slug]` + `5` bộ phân khúc độc lập: `Nhà phố thương mại`, `Nhà phố hiện đại giếng trời`, `Biệt thự nghỉ dưỡng`, `Văn phòng hạng A/B`, `Đất nền quy hoạch`), kết nối đồng nhất Ảnh kiến trúc + Video Tour + Tour 360° + Thông số vật liệu/ánh sáng |
-| Bản Đồ Vệ Tinh GIS 3D Sa Bàn & Bóng Đổ Mặt Trời (`parcel-footprints.ts`, `serviced-3d-layer.ts`) | `parcel-footprints.ts` hiệu chuẩn **28 ranh thửa đất GIS trên đất liền** (`23` tin đăng + `5` dự án, kèm fallback lưới đường khu vực cho tin mới) theo đúng góc phương vị mặt đường/bờ sông/bờ biển thực tế (`bearingDeg` chiếu Web Mercator `cos(lat)`). `ServicedWebGL3DLayer` khoá khối Three.js 3D nằm gọn trong khoảng lùi xây dựng của từng thửa đất (tháp cao tầng có rãnh logia & lam kỹ thuật mái, biệt thự mái dốc đá slate – gỗ teak kèm hồ bơi sân trong, nhà phố tường biên chung, đất nền đóng 4 cọc mốc địa chính + đường nét đứt chỉ giới xây dựng), kết hợp lớp **bóng đổ mặt trời `ancu-serviced-shadow`** quét hướng Đông Nam `132°` trên nền ảnh vệ tinh `ArcGIS World_Imagery` đồng bộ nguồn sáng mặt trời Tây Bắc `312°` và ẩn sạch 100% khối `fill-extrusion` đại trà |
-| `84/84` Ảnh AI Gốc Không Cắt Ghép, Panorama 360° & Video Tour H.264 | Toàn bộ **23 bất động sản & 5 dự án** có tọa độ GPS 100% trên đất liền và sở hữu **84 bức ảnh AI gốc không cắt ghép/tái sử dụng** (`69` ảnh cho 23 BĐS trong `/images/units/<id>/01..03.jpg` + `15` ảnh dự án trong `/images/projects/<slug>/*-2027.jpg`, `84/84` SHA-256 duy nhất & `hammingDistance >= 6`), kèm ảnh cầu 360° equirectangular `2048×1024` 2:1 liền mạch và video tour H.264 (`1280×720`, 30fps, `faststart`) gán riêng cho từng tin đăng (đất nền `#3003` giữ `has3dTour: false`) |
-| Dữ liệu Thị trường Thời gian thực & Động lực Hạ tầng | Động cơ thống kê thời gian thực (`computeRealtimePlatformMetrics`, `GET /api/metrics/realtime`, `useRealtimeMetrics`) tự động đồng bộ năm/quý hiện tại (`Asia/Ho_Chi_Minh`) và tính live số lượng tin mua bán / cho thuê, tỷ lệ xác thực, lượt xem, đơn giá trung bình/m², tỷ suất cho thuê và chuỗi **6 quý gần nhất** kết thúc ở quý hiện tại trên Trang chủ `/`, `/thi-truong`, AVM `/dinh-gia`, Lịch sử giá, Programmatic SEO `/nha-dat/[slug]` và Cẩm nang `/cam-nang` |
-| Tầng dữ liệu ACID, Sao lưu & Schema PostgreSQL/Prisma tuỳ chọn | Mặc định runtime dùng kho tệp `DATA_DIR/store.json` với `mutateStore<T>()` khoá tệp `store.lock` (tự khôi phục stale lock `> 10s`, hỗ trợ re-entrancy an toàn không mất cập nhật), ghi nguyên tử temp+rename và tự động sao lưu xoay vòng **7 ngày** (`.data/backups/store-YYYY-MM-DD.json`); kèm adapter chuyển tiếp `postgres-adapter.ts` (`SELECT ... FOR UPDATE`) và schema mục tiêu `packages/db/prisma/schema.prisma` (PostGIS/pgvector) sẵn sàng khi cài driver `pg` và kích hoạt `--profile postgres` |
-| Lưu trữ Ảnh bền vững (Local Volume / S3–R2) & Chống trùng `aHash` | `POST /api/upload` tối ưu ảnh JPEG/PNG/WebP/AVIF bằng `sharp` (Buffer-only an toàn Unicode), lưu lên **S3 / Cloudflare R2** (AWS Signature V4 thuần `node:crypto`) hoặc volume bền vững `UPLOAD_DIR` phục vụ qua `GET /api/media/[filename]` (`ETag`, `304`, `Cache-Control: immutable`), tính dấu vân tay 64-bit `aHash` chống ảnh trùng và dọn ảnh rác định kỳ qua `POST /api/admin/cleanup-media` |
-| Khởi tạo Production sạch (`SEED_DEMO_DATA=0`), Trạng thái rỗng & CLI `create-admin` | Khi `SEED_DEMO_DATA=0` (mặc định ở Production không bật `ENABLE_DEMO_LOGIN=1`), `store.ts`, `queries.ts`, `admin-queries.ts` và `account-queries.ts` khởi tạo rỗng hoàn toàn không lẫn dữ liệu mẫu; các trang `/`, `/du-an`, `/moi-gioi` (cùng `/cam-nang`, `/tim-kiem`) hiển thị khung trạng thái rỗng hướng dẫn thao tác (`/dang-tin`, `/admin/du-an`, `/tai-khoan`); dùng `npm.cmd run create-admin -- --phone <SĐT> --name "<Tên>"` để khởi tạo hoặc nâng quyền Admin thật đầu tiên |
-| Xác thực thật: Fail-Loud OTP, WebAuthn FIDO2 Passkey & RBAC | OTP 6 số CSPRNG (`crypto.randomInt`) băm SHA-256 + muối (TTL 5 phút, tối đa 5 lần thử) gửi qua **eSMS.vn** hoặc **Zalo ZNS** — tự động **từ chối rõ ràng (fail-loud)** ở Production nếu chưa cấu hình cổng SMS thay vì âm thầm ghi console; Passkey WebAuthn FIDO2 thật bằng `@simplewebauthn`; phiên HMAC-SHA256 7 ngày có thu hồi, `AUTH_SECRET >= 16` ký tự và tắt Demo mặc định ở Production |
-| Thanh toán chuẩn Pending, Chống IDOR & VNPay/MoMo Sandbox IPN | `createOrderAction` bắt buộc đăng nhập, tính giá hoàn toàn phía server từ `store.servicePlans`/`store.promoCodes` và luôn tạo đơn `status: "pending"`; cổng **VNPay v2.1.0 (HMAC-SHA512)** & **MoMo v2 (HMAC-SHA256)** chốt đơn bất biến qua webhook IPN (`/api/payments/{vnpay,momo}/ipn`), kèm trình mô phỏng Sandbox ký HMAC thật tại `/thanh-toan/sandbox/[orderId]`, trang `/thanh-toan/ket-qua` **khoá quyền chủ đơn / Admin chống IDOR** (yêu cầu đăng nhập hoặc chặn 403 không rò rỉ dữ liệu đơn hàng), xác nhận chuyển khoản VietQR thủ công tại `/admin/don-hang` và gửi biên lai qua **Resend API** |
-| Cảnh báo tự động (Giảm giá & Tin mới khớp bộ lọc) | `alerts-engine.ts` (`matchesSavedSearchHref`, `dispatchSavedSearchAlerts`, `dispatchPriceDropAlerts`) tự động đối chiếu khi chủ tin giảm giá trong `/dang-tin/[id]/sua` hoặc khi có tin mới duyệt `active` (tự duyệt / kiểm duyệt / duyệt hàng loạt), chống gửi trùng, tôn trọng `notificationPrefs` (`priceDrop` / `savedSearchMatch`), đẩy thông báo vào Chuông và gửi Email không chặn qua `sendTransactionalEmail` |
-| Đánh giá Môi giới xác thực & Kiểm duyệt `/admin/moi-gioi` | Khách đã đăng nhập chấm **1–5 sao** và gửi nhận xét trên `/moi-gioi/[id]` qua `submitAgentReviewAction` (rate limit `5/phút`, kiểm tra độ dài 10–500 ký tự, tự động gắn huy hiệu **Đã hẹn xem / trao đổi** `verifiedVisit` từ dữ liệu lead & hội thoại), tính điểm trung bình thực tế và cho phép Kiểm duyệt viên/Admin ẩn/hiện đánh giá trực tiếp trong `/admin/moi-gioi` |
-| Lượt xem thực & Thống kê hiệu suất tin đăng | `POST /api/listings/[id]/view` (rate limit `60/phút/IP`, lọc crawler bot, ghi tăng nguyên tử `store.listingViews`) được `RecentlyViewedTracker` kích hoạt 1 lần/phiên trình duyệt (`sessionStorage`), gộp trực tiếp vào `queries.ts` & `account-queries.ts`, hiển thị thanh KPI **"Hiệu suất tin đăng"** (Tổng lượt xem thực, Tổng Lead, Tỷ lệ chuyển đổi TB) cùng huy hiệu & thanh tiến độ chuyển đổi từng tin trong `/tai-khoan/tin-cua-toi` |
-| Xuất lịch hẹn `.ics` (RFC 5545) & Song ngữ `VI/EN` + Giá USD | `src/lib/ics.ts` tạo tệp chuẩn **RFC 5545** (`VCALENDAR`/`VEVENT`, `CRLF`, múi giờ `Asia/Ho_Chi_Minh`, thoát ký tự chuẩn) qua `<CalendarExportButton />` (**"Thêm vào lịch (.ics)"**) ngay sau khi đặt lịch xem nhà và trong Kanban/Lịch tuần CRM `/quan-ly`; mở rộng từ điển `UI_COPY` song ngữ **VI/EN** toàn diện cho Trang chủ, Thẻ tin, Chân trang kèm huy hiệu quy đổi giá **USD (`~$...`)** tự động qua `<PriceText />` khi chọn `EN` |
-| Bảo mật Proxy, Rate Limit phân tán & HTTP 503 Bảo trì | `client-ip.ts` chỉ tin `X-Forwarded-For` / `CF-Connecting-IP` khi bật `TRUST_PROXY=1`; rate limit phân tán qua **Upstash Redis REST** (`redis-rate-limit.ts`, tự động fallback bộ nhớ cục bộ); Chế độ bảo trì chặn ngay ở tầng `proxy.ts` trả về **HTTP 503 + `Retry-After: 3600`** cho khách & API trong khi Admin vẫn truy cập bình thường |
-| Giám sát Production, Chẩn đoán Cấu hình & Docker Volumes | `logger.ts` xuất JSON có cấu trúc, tự động che giấu mọi trường nhạy cảm (`phone`, `cccd`, `token`, `secret`, `password`, `authorization`, `codeHash`, `salt`) và chuyển tiếp lỗi sang **Sentry DSN**; `GET /api/health` kiểm tra sâu store, `UPLOAD_DIR`, bản sao lưu, PostgreSQL, Redis kèm khối `diagnostics` (`config-diagnostics.ts`) báo rõ tích hợp & cảnh báo vận hành Production (ghi log 1 lần không spam); `Dockerfile` khai báo `VOLUME ["/app/.data"]` khớp `infra/docker-compose.prod.yml` |
-| Cổng Quản trị `/admin` Single-Header & Cài đặt Sàn thật | 13 trang quản trị dùng khung riêng sạch sẽ (**single-header**, ẩn hoàn toàn header/footer/mobile tab công khai qua `PublicOnly` trên `/admin/*`, `/bao-tri`, `/thanh-toan/sandbox/*`), `DataTable` dùng chung, xác nhận đơn VietQR thủ công tại `/admin/don-hang`; cài đặt sàn có hiệu lực thật ngay lập tức: Chế độ bảo trì 503, Từ khoá cấm và Ngưỡng điểm AI tự duyệt |
-| Khu vực Tài khoản `/tai-khoan` & Tuỳ chọn thông báo | 5 trang (Hồ sơ/eKYC/Passkey, Tin của tôi, Trung tâm thông báo + chuông trên header, Lịch sử thanh toán + in hoá đơn, Cài đặt quyền riêng tư NĐ 13/2023 tải JSON / xoá tài khoản), sửa tin tại `/dang-tin/[id]/sua`, và `pushNotification` tôn trọng tuỳ chọn nhận thông báo từng người dùng |
-| Hộp thư riêng tư & CRM Môi giới (`/tin-nhan`, `/quan-ly`) | Cô lập hội thoại theo `buyerId` / `agentId` / Admin; Trợ lý Môi giới AI 24/7 chỉ chủ tin/Admin bật tắt được; CRM Kanban 4 cột kéo-thả, Lịch hẹn xem nhà, AI Lead Scoring (0–100) & xuất CSV UTF-8 BOM chống formula injection |
-| 7 trang Pháp lý & Hỗ trợ + Cookie Banner | Quy chế hoạt động, Chính sách bảo mật (NĐ 13/2023), Điều khoản sử dụng, Giải quyết khiếu nại, Giới thiệu, Trợ giúp FAQ (`FAQPage` JSON-LD), Liên hệ (`POST /api/contact`) và banner đồng ý cookie |
-| Tìm kiếm AI, Bản đồ 3D/Heatmap & Trợ lý Generative UI | Tìm kiếm ngôn ngữ tự nhiên, giọng nói, `Ctrl+K`, phân trang URL `/tim-kiem?trang=2`, bản đồ 3D/Heatmap/bán kính `2/5/10 km`, Trợ lý AI trả thẻ BĐS, tính vay, thuế phí & phong thủy Bát Trạch |
-| Công cụ Pháp lý, AVM, Đa phương tiện & Open API / MCP | Soi Sổ hồng OCR, Cọc ký số SHA-256, Thuế phí & ROI 5 năm (`/cong-cu`), Định giá AI (`/dinh-gia`), Bảng hàng Dự án 72 căn, Video Tour/360°/Virtual Staging, in PDF, OG động, Programmatic SEO `/nha-dat/[slug]`, `sitemap.xml`/`robots.txt` và `/api/mcp` JSON-RPC 2.0 (5 công cụ) kèm `/llms.txt` |
-| Kiểm thử toàn diện, Visual & Trợ năng WCAG 2.1 AA | **Bộ kiểm thử Vitest toàn diện** (Topological BIM 7-Archetype BFS Doorway Connectivity & Non-Overlapping Fixtures, GIS `parcel-footprints.ts` Onshore Polygons & Solar Shadows, `20/20` `PropertyImageSet` Asset Integrity, `84/84` Un-Recycled Media Uniqueness `69` Units + `15` Projects với `hammingDistance >= 6` + Onshore GPS Bounds + `12` Panoramas + `8` Faststart Videos, Three.js Serviced-Only Sa Bàn 3D Layer, Real-Time Metrics & Market Trends, RBAC/Security, Server-Authoritative Pricing, Chống IDOR `/thanh-toan/ket-qua`, Cảnh báo giảm giá & tìm kiếm đã lưu, Đánh giá môi giới & kiểm duyệt, View Counter API, RFC 5545 `.ics` & VI/EN, Sandbox HMAC IPN, Clean Boot `SEED_DEMO_DATA=0`, `create-admin` CLI, Fail-Loud Prod OTP, ACID Store, Media/SigV4, WebAuthn, Health Diagnostics & MCP), **luồng Playwright E2E** (CAD 2D Blueprint + `nha-pho` `Tầng trệt`/`Tầng lầu` + `van-phong` Office CAD + `<LandLotPlan />` 1/500, 3D Open Doorways & 26 Fixtures/WCs, `<ProjectPropertySetShowcase />`, GIS Satellite `ancu-serviced-shadow` & Curtain-Wall Map 3D, Modern 60fps Homepage `0 <canvas>` + `AiSearchBox` unclipped dropdown, Tour 360° Portal Radar & 8 video MP4 + **51 khung hình Visual + `@axe-core/playwright` WCAG 2.1 AA** trên **17 tuyến đường × 3 chế độ** Desktop 1440px Sáng/Tối & Mobile 390px với `0px` tràn ngang, `0` ảnh lỗi, `0` vi phạm axe, header `<= 64px`, single-header `/admin/*`), cả hai bản `next build` (`SEED_DEMO_DATA=0` & demo `ENABLE_DEMO_LOGIN=1`) sạch lỗi TypeScript & ESLint, tích hợp đầy đủ trong `.github/workflows/ci.yml` |
+> **Lưu ý bảo mật:** Bắt buộc cấu hình `AUTH_SECRET` (`>= 32` ký tự) khi chạy Production. Chỉ bật `TRUST_PROXY=1` khi chạy sau reverse proxy tin cậy (Cloudflare, Nginx, ALB). Kiểm tra tình trạng hệ thống và cảnh báo cấu hình tại `GET /api/health`.
 
 ---
 
-*✦ AnCư Spatial Realty — Designed & Engineered **by NguyenVuHuy**.*
+## Kiểm thử & Chất lượng
+
+Toàn bộ cổng kiểm định được cấu hình tự động trong [.github/workflows/ci.yml](./.github/workflows/ci.yml):
+
+- **TypeScript & ESLint:** `next typegen`, `tsc --noEmit` và `eslint --max-warnings=0` — **0 lỗi, 0 cảnh báo**.
+- **Vitest (192 tests / 6 files):** Kiểm tra Blueprint CV 2D/3D (kể cả mẫu AutoCAD xám/cột & đa tầng), BIM 7 loại hình, GIS ranh đất trên đất liền, tính duy nhất của bộ ảnh/video (`aHash`), Real-Time Metrics, RBAC, IDOR, Thanh toán HMAC IPN, ACID Store & API.
+- **Playwright (29 specs):** 25 luồng E2E nghiệp vụ end-to-end + 4 bộ Visual & Trợ năng **WCAG 2.1 AA** (`@axe-core/playwright`) phủ **51 khung hình** (17 tuyến đường × Desktop Sáng/Tối & Mobile).
+- **Dual Production Build:** Kiểm chứng xanh đồng thời cả bản **Clean-Prod** (`SEED_DEMO_DATA=0`) và bản **Demo** (`SEED_DEMO_DATA=1`).
+
+---
+
+## Tác giả
+
+Thiết kế thương hiệu, kiến trúc hệ thống Full-Stack & trải nghiệm 3D/GIS bởi **NguyenVuHuy**.
+
+- Repository: [github.com/nguyenvuhuy2110/ancu-web-bds](https://github.com/nguyenvuhuy2110/ancu-web-bds)
